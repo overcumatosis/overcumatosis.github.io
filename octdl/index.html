@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>octdl packages</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #16181d;
+      --muted: #5d6572;
+      --border: #dce1e8;
+      --accent: #0b6bcb;
+      --code: #eef2f7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --panel: #171a21;
+        --text: #eef1f5;
+        --muted: #a0a8b5;
+        --border: #2a303a;
+        --accent: #66aaff;
+        --code: #222833;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main {
+      width: min(860px, calc(100% - 32px));
+      margin: 48px auto;
+    }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0 0 8px; }
+    h2 { margin: 32px 0 12px; font-size: 1.25rem; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: var(--code);
+      border-radius: 6px;
+    }
+    code { padding: 2px 6px; }
+    pre { padding: 14px 16px; overflow-x: auto; margin: 12px 0 0; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin: 8px 0; }
+    .repo { font-weight: 600; }
+    .desc { color: var(--muted); }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>octdl</h1>
+  <p>A zero-administrator package manager for Windows. Installs portable apps into <code>%USERPROFILE%\.octdl</code> and adds small <code>.cmd</code> shims.</p>
+
+  <div class="panel">
+    <strong>Install a package</strong>
+    <pre>octdl install GhostFrame</pre>
+    <p style="margin-top:12px">Or install directly from a GitHub repository:</p>
+    <pre>octdl install overcumatosis/GhostFrame</pre>
+  </div>
+
+  <h2>Packages</h2>
+  <div class="panel">
+    <ul>
+      <li><a class="repo" href="https://github.com/overcumatosis/GhostFrame">GhostFrame</a> <span class="desc">— standalone window stealth tool.</span></li>
+      <li><a class="repo" href="https://github.com/overcumatosis/mister-shot">mister-shot</a> <span class="desc">— screenshot utility.</span></li>
+      <li><a class="repo" href="https://github.com/overcumatosis/ps-github-launcher">ps-github-launcher</a> <span class="desc">— PowerShell GitHub launcher.</span></li>
+      <li><a class="repo" href="https://github.com/overcumatosis/silly-mc-hider">silly-mc-hider</a> <span class="desc">— Minecraft window helper.</span></li>
+      <li><a class="repo" href="https://github.com/overcumatosis/window-flag-checker">window-flag-checker</a> <span class="desc">— inspect window styles and flags.</span></li>
+      <li><a class="repo" href="https://github.com/overcumatosis/ImgToIco">ImgToIco</a> <span class="desc">— image to icon converter.</span></li>
+      <li><a class="repo" href="https://github.com/overcumatosis/octdl">octdl</a> <span class="desc">— this package manager.</span></li>
+    </ul>
+  </div>
+
+  <h2>Registry</h2>
+  <p>The curated package list is available as JSON: <a href="index.json">index.json</a>.</p>
+  <p>Packages without a curated entry can still be installed with <code>octdl install owner/repo</code>.</p>
+
+  <footer>
+    <a href="https://github.com/overcumatosis/octdl">Source code</a> ·
+    <a href="https://github.com/overcumatosis">GitHub profile</a>
+  </footer>
+</main>
+</body>
+</html>
