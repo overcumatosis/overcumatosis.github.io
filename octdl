@@ -1,0 +1,155 @@
+<#
+.SYNOPSIS
+    octdl bootstrap: installs octdl and puts it on the user PATH.
+
+.DESCRIPTION
+    Usage (no administrator rights required):
+
+        irm https://overcumatosis.github.io/octdl | iex
+
+    Downloads the latest octdl release for this CPU architecture, verifies its
+    SHA-256, copies it to %LOCALAPPDATA%\Programs\octdl and adds that folder to
+    the per-user PATH. Nothing is written to Program Files, HKLM or any other
+    machine-wide location.
+
+    This file is ASCII-only and without a BOM on purpose: GitHub Pages serves it
+    as application/octet-stream, and Windows PowerShell 5.1 then decodes the body
+    as ANSI. A BOM or any non-ASCII byte would break "irm | iex".
+
+.PARAMETER Version
+    'latest' (default) or an exact release tag such as v0.1.0.
+
+.PARAMETER InstallDir
+    Where octdl.exe is copied. Defaults to %LOCALAPPDATA%\Programs\octdl.
+
+.PARAMETER NoPath
+    Copy octdl.exe but do not modify the user PATH.
+
+.PARAMETER Uninstall
+    Remove octdl from the user PATH and delete its folder.
+
+.PARAMETER BaseUrl
+    Override the release base URL (forks and tests).
+
+.EXAMPLE
+    irm https://overcumatosis.github.io/octdl | iex
+
+.EXAMPLE
+    $s = irm https://overcumatosis.github.io/octdl
+    & ([scriptblock]::Create($s)) -InstallDir D:\Tools\octdl
+#>
+
+[CmdletBinding()]
+param(
+    [string]$Version = 'latest',
+
+    [string]$InstallDir,
+
+    [switch]$NoPath,
+
+    [switch]$Uninstall,
+
+    [string]$BaseUrl = 'https://github.com/overcumatosis/octdl/releases'
+)
+
+$ErrorActionPreference = 'Stop'
+
+# Windows 10 builds older than 2004 still default to TLS 1.0.
+try {
+    $tls = [Net.ServicePointManager]::SecurityProtocol
+    [Net.ServicePointManager]::SecurityProtocol = $tls -bor [Net.SecurityProtocolType]::Tls12
+} catch {
+    # Older .NET without Tls12 in the enum: leave the default alone.
+}
+
+function Get-OctdlAssetUrl {
+    param([string]$Asset)
+
+    if ($Version -eq 'latest') {
+        return "$BaseUrl/latest/download/$Asset"
+    }
+    $tag = $Version
+    if ($tag -notmatch '^v') {
+        $tag = "v$tag"
+    }
+    return "$BaseUrl/download/$tag/$Asset"
+}
+
+function Get-OctdlDownload {
+    param([string]$Url, [string]$Destination)
+
+    Write-Host "Downloading $Url"
+    Invoke-WebRequest -Uri $Url -OutFile $Destination -UseBasicParsing
+}
+
+$arch = 'amd64'
+if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') {
+    $arch = 'arm64'
+}
+
+$targetDir = $InstallDir
+if (-not $targetDir) {
+    $targetDir = Join-Path $env:LOCALAPPDATA 'Programs\octdl'
+}
+
+Write-Host 'octdl installer' -ForegroundColor Cyan
+Write-Host "Architecture: windows-$arch"
+
+if ($Uninstall) {
+    $installed = Join-Path $targetDir 'octdl.exe'
+    if (-not (Test-Path -LiteralPath $installed)) {
+        throw "octdl is not installed in $targetDir"
+    }
+    & $installed self uninstall --dir $targetDir
+    if ($LASTEXITCODE -ne 0) {
+        throw "octdl self uninstall failed with exit code $LASTEXITCODE"
+    }
+    Write-Host 'octdl removed.' -ForegroundColor Green
+} else {
+    $tmpDir = Join-Path $env:TEMP ('octdl-bootstrap-' + [Guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+
+    try {
+        $asset = "octdl-$arch.exe"
+        $exeTmp = Join-Path $tmpDir $asset
+        $hashTmp = Join-Path $tmpDir ($asset + '.sha256')
+
+        Get-OctdlDownload (Get-OctdlAssetUrl $asset) $exeTmp
+        Get-OctdlDownload ((Get-OctdlAssetUrl $asset) + '.sha256') $hashTmp
+
+        $expected = ((Get-Content -LiteralPath $hashTmp -Raw).Trim() -split '\s+')[0].ToLowerInvariant()
+        $actual = (Get-FileHash -LiteralPath $exeTmp -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($expected -ne $actual) {
+            throw "SHA256 mismatch: expected $expected, got $actual"
+        }
+        Write-Host "SHA256 verified: $actual"
+
+        # The file is now trusted by content, so drop the download marker that
+        # would otherwise make SmartScreen block the first run.
+        Unblock-File -LiteralPath $exeTmp -ErrorAction SilentlyContinue
+
+        $octdlArgs = @('self', 'install')
+        if ($InstallDir) {
+            $octdlArgs += @('--dir', $InstallDir)
+        }
+        if ($NoPath) {
+            $octdlArgs += '--no-path'
+        }
+
+        & $exeTmp @octdlArgs
+        if ($LASTEXITCODE -ne 0) {
+            throw "octdl self install failed with exit code $LASTEXITCODE"
+        }
+    } finally {
+        Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    Write-Host ''
+    Write-Host 'octdl is installed.' -ForegroundColor Green
+    Write-Host 'Open a NEW terminal window, then run:'
+    Write-Host '  octdl version'
+    Write-Host ''
+    Write-Host 'Install a package:'
+    Write-Host '  octdl install GhostFrame'
+    Write-Host '  octdl install overcumatosis/GhostFrame'
+}

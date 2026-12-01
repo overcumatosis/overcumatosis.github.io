@@ -65,12 +65,16 @@
 <body>
 <main>
   <h1>octdl</h1>
-  <p>A zero-administrator package manager for Windows. Installs portable apps into <code>%USERPROFILE%\.octdl</code> and adds small <code>.cmd</code> shims.</p>
+  <p>A zero-administrator package manager for Windows. Installs portable apps into <code>%USERPROFILE%\.octdl</code>, creates small <code>.cmd</code> shims and keeps the user <code>PATH</code> up to date.</p>
 
   <div class="panel">
-    <strong>Install a package</strong>
+    <strong>Install octdl</strong>
+    <p style="margin-top:8px">Run this in PowerShell:</p>
+    <pre>irm https://overcumatosis.github.io/octdl | iex</pre>
+    <p style="margin-top:12px">It downloads <code>octdl.exe</code>, verifies its SHA-256, copies it to <code>%LOCALAPPDATA%\Programs\octdl</code> and adds that folder to your user <code>PATH</code>. No administrator rights, no <code>Program Files</code>, no <code>HKLM</code>.</p>
+    <p>Then open a new terminal and install packages:</p>
     <pre>octdl install GhostFrame</pre>
-    <p style="margin-top:12px">Or install directly from a GitHub repository:</p>
+    <p style="margin-top:12px">Or install straight from a GitHub repository:</p>
     <pre>octdl install overcumatosis/GhostFrame</pre>
   </div>
 
@@ -88,8 +92,18 @@
   </div>
 
   <h2>Registry</h2>
-  <p>The curated package list is available as JSON: <a href="index.json">index.json</a>.</p>
+  <p>The curated package list is available as JSON: <a href="octdl.json">octdl.json</a>.</p>
   <p>Packages without a curated entry can still be installed with <code>octdl install owner/repo</code>.</p>
+
+  <h2>Maintenance</h2>
+  <div class="panel">
+    <pre>octdl list
+octdl update --all
+octdl uninstall GhostFrame
+octdl self status
+octdl self uninstall</pre>
+    <p style="margin-top:12px"><code>octdl self uninstall</code> removes octdl from your user <code>PATH</code> and deletes its folder. Installed packages stay in <code>%USERPROFILE%\.octdl</code> until you uninstall them.</p>
+  </div>
 
   <footer>
     <a href="https://github.com/overcumatosis/octdl">Source code</a> ·
